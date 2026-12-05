@@ -3210,8 +3210,15 @@ local Library do
                 Library:KeybindList()
             end
 
-            if type(Data.Community) == "table" then
-                Window:Community(Data.Community)
+            -- Join Discord chip in the bottom-right tray. The invite is built in; pass Community = {...}
+            -- to point it somewhere else, or Community = false to leave the chip out.
+            if Data.Community ~= false then
+                Window:Community(type(Data.Community) == "table" and Data.Community or {
+                    Invite = "https://discord.gg/U6aydS2SPk",
+                    Name = "Join Discord",
+                    Fetch = false,
+                    Redirect = true
+                })
             end
 
             task.wait()
