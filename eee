@@ -763,90 +763,26 @@ local Library do
         return true
     end
 
-    -- The Jezzy mark: a rounded tile carrying a "J" assembled from primitives, so it needs no asset,
-    -- scales to any size and follows the theme. The J is a top cap, a stem and a hook; the hook is the
-    -- lower half of a ring (a disc with a tile-coloured disc on top, clipped at its centre line).
-    -- Mono draws the tile in the accent colour with a contrast-coloured J, for use on neutral chips.
+    -- The Jezzy mark: a heavy italic "J" set in Gotham, the typeface the rest of the interface uses,
+    -- in the accent colour. It is type rather than an image, so it needs no asset, sits on any surface
+    -- and follows the theme. Mono draws it in the accent's contrast colour, for an accent-filled surface.
+    local MarkFontOk, MarkFont = pcall(Font.new, "rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy, Enum.FontStyle.Italic)
+
     Library.JLogo = function(self, Parent, Size, Mono)
-        local function TileColor()
-            if Mono then
-                return Library.Theme.Accent
-            end
-
-            return Library.Theme.Background:Lerp(Library.Theme.Accent, 0.16)
-        end
-
-        local function GlyphColor()
-            if Mono then
-                return Library:OnAccent()
-            end
-
-            return Library.Theme.Accent
-        end
-
         local Holder = New("Frame", {
             Parent = Parent.Instance,
-            Size = UDim2FromOffset(Size, Size)
-        }, {BackgroundColor3 = TileColor})
-
-        New("UICorner", {Parent = Holder.Instance, CornerRadius = UDimNew(0.28, 0)})
-
-        -- Geometry as fractions of the tile. Ring: outer diameter 0.56 centred at (0.44, 0.56), stroke 0.17.
-        local StrokeWidth, Outer, CenterX, CenterY = 0.17, 0.56, 0.44, 0.56
-        local Left, Right = CenterX - Outer / 2, CenterX + Outer / 2
-        local Top = 0.18
-
-        local function Part(Position, PartSize, Radius)
-            local Item = New("Frame", {
-                Parent = Holder.Instance,
-                Position = Position,
-                Size = PartSize,
-                ZIndex = 2
-            }, {BackgroundColor3 = GlyphColor})
-
-            if Radius then
-                New("UICorner", {Parent = Item.Instance, CornerRadius = UDimNew(Radius, 0)})
-            end
-
-            return Item
-        end
-
-        -- Cap: the short bar across the top of the letter.
-        Part(UDim2New(Right - 0.36, 0, Top, 0), UDim2New(0.36, 0, 0.15, 0), 0.3)
-
-        -- Stem: runs from the cap down to the ring's centre line, flush with the ring's right edge.
-        Part(UDim2New(Right - StrokeWidth, 0, Top, 0), UDim2New(StrokeWidth, 0, CenterY - Top + 0.01, 0))
-
-        -- Hook: only the lower half of the ring shows through this clip.
-        local Clip = New("Frame", {
-            Parent = Holder.Instance,
             BackgroundTransparency = 1,
-            ClipsDescendants = true,
-            Position = UDim2New(Left, 0, CenterY, 0),
-            Size = UDim2New(Outer, 0, Outer / 2, 0),
-            ZIndex = 2
+            Size = UDim2FromOffset(Size, Size)
         })
 
-        local Disc = New("Frame", {
-            Parent = Clip.Instance,
-            Position = UDim2New(0, 0, -1, 0),
-            Size = UDim2New(1, 0, 2, 0),
-            ZIndex = 2
-        }, {BackgroundColor3 = GlyphColor})
-
-        New("UICorner", {Parent = Disc.Instance, CornerRadius = UDimNew(0.5, 0)})
-
-        local InnerScale = (Outer - StrokeWidth * 2) / Outer
-
-        local Hole = New("Frame", {
-            Parent = Clip.Instance,
-            AnchorPoint = Vector2New(0.5, 0.5),
-            Position = UDim2New(0.5, 0, 0, 0),
-            Size = UDim2New(InnerScale, 0, InnerScale * 2, 0),
-            ZIndex = 3
-        }, {BackgroundColor3 = TileColor})
-
-        New("UICorner", {Parent = Hole.Instance, CornerRadius = UDimNew(0.5, 0)})
+        New("TextLabel", {
+            Parent = Holder.Instance,
+            BackgroundTransparency = 1,
+            FontFace = MarkFontOk and MarkFont or Library.FontTitle,
+            Text = "J",
+            TextSize = math.max(8, MathFloor(Size * 1.05 + 0.5)),
+            Size = UDim2New(1, 0, 1, 0)
+        }, {TextColor3 = Mono and OnAccentColor or "Accent"})
 
         return Holder
     end
